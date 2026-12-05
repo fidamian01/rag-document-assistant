@@ -63,15 +63,15 @@ def chunk_text(text, chunk_size=1000, overlap=200):
 
 
 # Test the function
+
 if __name__ == "__main__":
     pdf_path = "documents/sample.pdf"
 
     text = extract_text_from_pdf(pdf_path)
 
     chunks = chunk_text(text)
-    print("\nOverlap Verified:", chunks[0][-200:] == chunks[1][:200])
 
-    print("Total characters :", len(text))
+    print("Total characters:", len(text))
     print("Total chunks:", len(chunks))
 
     print("\nFirst chunk:\n")
@@ -79,3 +79,6 @@ if __name__ == "__main__":
 
     print("\nSecond chunk:\n")
     print(chunks[1])
+
+    print("\nFirst chunk length:", len(chunks[0]))
+    print("Second chunk length:", len(chunks[1]))
