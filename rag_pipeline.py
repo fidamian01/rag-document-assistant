@@ -110,7 +110,7 @@ gemini_client = genai.Client(api_key=api_key)
 
 # 4. Test the retrieval function
 if __name__ == "__main__":
-    question = "What machine learning algorithms were used in the system?"
+    question = "What is the capital city of Japan?"
 
     answer = generate_answer(question)
 
