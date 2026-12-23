@@ -6,6 +6,19 @@ from google import genai
 from sentence_transformers import SentenceTransformer
 
 
+def extract_page_numbers(text):
+    # Find all page numbers in the text
+    page_numbers = re.findall(r"--- Page (\d+) ---", text)
+
+    # Convert page numbers from strings to integers
+    page_numbers = [int(page) for page in page_numbers]
+
+    # Remove duplicate page numbers
+    page_numbers = sorted(set(page_numbers))
+
+    return page_numbers
+
+
 # 1. Load the embedding model
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
