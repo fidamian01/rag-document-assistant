@@ -1,6 +1,5 @@
 import os
 import chromadb
-
 from dotenv import load_dotenv
 from google import genai
 from sentence_transformers import SentenceTransformer
