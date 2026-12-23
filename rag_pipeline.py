@@ -34,42 +34,44 @@ collection = client.get_collection(name="document_chunks")
 
 def retrieve_context(question, top_k=3):
 
-    # 1. Convert the question into an embedding
+    # Convert the question into an embedding
     question_embedding = model.encode([question])
 
-    # 2. Retrieve relevant chunks from ChromaDB
+    # Retrieve relevant chunks from ChromaDB
     results = collection.query(
         query_embeddings=question_embedding.tolist(),
         n_results=top_k,
         include=["documents", "distances"],
     )
 
-    # 3. Extract the retrieved documents and distances
+    # Extract documents and distances
     retrieved_documents = results["documents"][0]
     distances = results["distances"][0]
 
-    # 4. Set the distance threshold
     distance_threshold = 1.3
 
-    # 5. Display retrieval distances
-    for i, distance in enumerate(distances):
+    filtered_documents = []
+    source_pages = set()
+
+    # Filter chunks and extract their page numbers
+    for i, (document, distance) in enumerate(zip(retrieved_documents, distances)):
         print(f"Chunk {i + 1} distance: {distance:.4f}")
 
-    # 6. Keep only chunks within the threshold
-    filtered_documents = []
-
-    for document, distance in zip(retrieved_documents, distances):
         if distance <= distance_threshold:
             filtered_documents.append(document)
 
-    # 7. Check whether relevant information was retrieved
-    if not filtered_documents:
-        return None
+            pages = extract_page_numbers(document)
 
-    # 8. Combine the filtered documents
+            source_pages.update(pages)
+
+    # Check whether relevant information was retrieved
+    if not filtered_documents:
+        return None, []
+
+    # Combine the retrieved documents
     context = "\n\n".join(filtered_documents)
 
-    return context
+    return context, sorted(source_pages)
 
 
 def generate_answer(question):
@@ -133,3 +135,14 @@ if __name__ == "__main__":
 
     print("\nGenerated Answer:")
     print(answer)
+
+if __name__ == "__main__":
+    sample_text = """
+    This is some document text.
+    --- Page 22 ---
+    More document content.
+    --- Page 23 ---
+    Additional content.
+    """
+
+    print(extract_page_numbers(sample_text))
