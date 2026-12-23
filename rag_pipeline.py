@@ -1,4 +1,5 @@
 import os
+import re
 import chromadb
 from dotenv import load_dotenv
 from google import genai
