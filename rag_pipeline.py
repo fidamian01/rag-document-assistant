@@ -16,23 +16,44 @@ collection = client.get_collection(name="document_chunks")
 
 
 # 3. Create the retrieval function
+
+
 def retrieve_context(question, top_k=3):
 
-    # Convert the question into an embedding
+    # 1. Convert the question into an embedding
     question_embedding = model.encode([question])
 
-    # Retrieve relevant chunks from ChromaDB
+    # 2. Retrieve relevant chunks from ChromaDB
     results = collection.query(
         query_embeddings=question_embedding.tolist(),
         n_results=top_k,
         include=["documents", "distances"],
     )
 
-    # Extract the retrieved documents
+    # 3. Extract the retrieved documents and distances
     retrieved_documents = results["documents"][0]
+    distances = results["distances"][0]
 
-    # Combine the documents into one context
-    context = "\n\n".join(retrieved_documents)
+    # 4. Set the distance threshold
+    distance_threshold = 1.3
+
+    # 5. Display retrieval distances
+    for i, distance in enumerate(distances):
+        print(f"Chunk {i + 1} distance: {distance:.4f}")
+
+    # 6. Keep only chunks within the threshold
+    filtered_documents = []
+
+    for document, distance in zip(retrieved_documents, distances):
+        if distance <= distance_threshold:
+            filtered_documents.append(document)
+
+    # 7. Check whether relevant information was retrieved
+    if not filtered_documents:
+        return None
+
+    # 8. Combine the filtered documents
+    context = "\n\n".join(filtered_documents)
 
     return context
 
@@ -41,6 +62,8 @@ def generate_answer(question):
 
     # Retrieve relevant information from the PDF
     context = retrieve_context(question)
+    if context is None:
+        return "I could not find sufficiently relevant information in the document to answer this question."
 
     # Create the prompt
     prompt = f"""
@@ -87,7 +110,7 @@ gemini_client = genai.Client(api_key=api_key)
 
 # 4. Test the retrieval function
 if __name__ == "__main__":
-    question = "What is the capital city of Japan?"
+    question = "What machine learning algorithms were used in the system?"
 
     answer = generate_answer(question)
 
