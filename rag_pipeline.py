@@ -77,7 +77,7 @@ def retrieve_context(question, top_k=3):
 def generate_answer(question):
 
     # Retrieve relevant information from the PDF
-    context = retrieve_context(question)
+    context, source_pages = retrieve_context(question)
     if context is None:
         return "I could not find sufficiently relevant information in the document to answer this question."
 
@@ -108,7 +108,7 @@ def generate_answer(question):
         model="gemini-3.5-flash-lite", contents=prompt
     )
 
-    return response.text
+    return response.text, source_pages
 
 
 # Load environment variables
@@ -125,10 +125,11 @@ gemini_client = genai.Client(api_key=api_key)
 
 
 # 4. Test the retrieval function
-if __name__ == "__main__":
-    question = "What is the capital city of Japan?"
 
-    answer = generate_answer(question)
+if __name__ == "__main__":
+    question = "What machine learning algorithms were used in the system?"
+
+    answer, source_pages = generate_answer(question)
 
     print("\nQuestion:")
     print(question)
@@ -136,13 +137,5 @@ if __name__ == "__main__":
     print("\nGenerated Answer:")
     print(answer)
 
-if __name__ == "__main__":
-    sample_text = """
-    This is some document text.
-    --- Page 22 ---
-    More document content.
-    --- Page 23 ---
-    Additional content.
-    """
-
-    print(extract_page_numbers(sample_text))
+    print("\nSource Pages:")
+    print(source_pages)
